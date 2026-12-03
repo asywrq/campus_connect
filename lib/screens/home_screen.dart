@@ -283,6 +283,20 @@ class HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 10),
 
+                ListenableBuilder(
+                  listenable: _viewSettings,
+                  builder: (context, child) {
+                    return SwitchListTile(
+                      title: const Text('Compact event cards'),
+                      subtitle: const Text('Applies to Campus Event Schedule'),
+                      value: _viewSettings.compactEvents,
+                      onChanged: (_) => _viewSettings.toggleCompactEvents(),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 10),
+
                 Text(
                   'Campus Event Schedule',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -309,6 +323,7 @@ class HomeScreenState extends State<HomeScreen> {
                             key: ValueKey(event.id),
                             event: event,
                             showLocation: _viewSettings.showLocations,
+                            compact: _viewSettings.compactEvents,
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text('Selected: ${event.title}')),

@@ -6,6 +6,7 @@ class EventTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onRemove;
   final bool showLocation;
+  final bool compact;
 
   const EventTile({
     super.key,
@@ -13,12 +14,17 @@ class EventTile extends StatelessWidget {
     required this.onTap,
     this.onRemove,
     this.showLocation = true,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
+        dense: compact,
+        visualDensity: compact 
+          ? VisualDensity.compact 
+          : VisualDensity.standard,
         leading: Icon(Icons.event, color: Theme.of(context).colorScheme.primary),
         title: Text(event.title),
         subtitle: Text(
