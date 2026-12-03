@@ -5,12 +5,14 @@ class EventTile extends StatelessWidget {
   final CampusEvent event;
   final VoidCallback? onTap;
   final VoidCallback? onRemove;
+  final bool showLocation;
 
   const EventTile({
     super.key,
     required this.event,
     required this.onTap,
     this.onRemove,
+    this.showLocation = true,
   });
 
   @override
@@ -19,7 +21,11 @@ class EventTile extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.event, color: Theme.of(context).colorScheme.primary),
         title: Text(event.title),
-        subtitle: Text('${event.date} • ${event.location}'),
+        subtitle: Text(
+          showLocation
+            ? '${event.date} - ${event.location}'
+            : event.date,
+          ),
         onTap: onTap,
         trailing: onRemove != null ? IconButton(
           icon: Icon(Icons.delete),

@@ -4,6 +4,7 @@ import '../widgets/campus_banner.dart';
 import '../widgets/feature_card.dart';
 import '../models/campus_event.dart';
 import '../widgets/event_tile.dart';
+import '../models/campus_view_settings.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -84,6 +85,12 @@ class HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _removeEvent(String eventId) {
+    setState(() {
+      _campusEvents.removeWhere((event) => event.id == eventId);
+    });
+  }
+
   void _toggleEventFavourite() {
     setState(() {
       _isEventFavourite = !_isEventFavourite;
@@ -104,6 +111,14 @@ class HomeScreenState extends State<HomeScreen> {
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
     setState(() => _checkingUpdates = false);
+  }
+
+  final CampusViewSettings _viewSettings = CampusViewSettings();
+
+  @override
+  void dispose() {
+    _viewSettings.dispose();
+    super.dispose();
   }
 
   @override
@@ -252,7 +267,22 @@ class HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
+
+                ListenableBuilder(
+                  listenable: _viewSettings,
+                  builder: (context, child) {
+                    return SwitchListTile(
+                      title: const Text('Show event locations'),
+                      subtitle: const Text('Applies to Campus Event Schedule'),
+                      value: _viewSettings.showLocations,
+                      onChanged: (_) => _viewSettings.toggleLocations(),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 10),
+
                 Text(
                   'Campus Event Schedule',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -265,33 +295,26 @@ class HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 if (_campusEvents.isEmpty)
                   const Text('No campus events available')
-                else
-                  ListView.builder(
-                    itemCount: _campusEvents.length,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final event = _campusEvents[index];
-                      return EventTile(
-                        key: ValueKey(event.id),
-                        event: event,
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Selected Event: ${event.title}'),
-                            ),
-                          );
-                        },
-                        onRemove: () {
-                          setState(() {
-                            _campusEvents.removeWhere(
-                              (item) => item.id == event.id,
-                            );
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Removed Event: ${event.title}'),
-                            ),
+                else 
+                  ListenableBuilder(
+                    listenable: _viewSettings,
+                    builder: (context, child) {
+                      return ListView.builder(
+                        itemCount: _campusEvents.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final event = _campusEvents[index];
+                          return EventTile(
+                            key: ValueKey(event.id),
+                            event: event,
+                            showLocation: _viewSettings.showLocations,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Selected: ${event.title}')),
+                              );
+                            },
+                            onRemove: () => _removeEvent(event.id),
                           );
                         },
                       );
