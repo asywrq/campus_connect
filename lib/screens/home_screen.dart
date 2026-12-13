@@ -70,6 +70,7 @@ class HomeScreenState extends State<HomeScreen> {
   ];
 
   int _eventCounter = 5;
+  String _eventQuery = '';
 
   void _addSampleEvent() {
     setState(() {
@@ -89,6 +90,58 @@ class HomeScreenState extends State<HomeScreen> {
     setState(() {
       _campusEvents.removeWhere((event) => event.id == eventId);
     });
+  }
+
+  Future<bool> _confirmSwipeRemove(CampusEvent event) async {
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove event?'),
+        content: Text('Remove ${event.title} from the sample schedule?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
+  void _removeBySwipe(CampusEvent event) {
+    final originalIndex = _campusEvents.indexWhere(
+      (item) => item.id == event.id,
+    );
+    if (originalIndex < 0) return;
+
+    setState(() => _campusEvents.removeAt(originalIndex));
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${event.title} removed'),
+          persist: false,
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              if (!mounted) return;
+              setState(() {
+                final position = originalIndex <= _campusEvents.length
+                    ? originalIndex
+                    : _campusEvents.length;
+                _campusEvents.insert(position, event);
+              });
+            },
+          ),
+        ),
+      );
   }
 
   void _toggleEventFavourite() {
@@ -232,7 +285,7 @@ class HomeScreenState extends State<HomeScreen> {
                               Expanded(child: cards[1]),
                             ],
                           ),
-                          cards[2], // My Profile card sits below the Row
+                          cards[2], 
                         ],
                       );
                     }
@@ -297,6 +350,20 @@ class HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 10),
 
+                TextField(
+                  decoration: const InputDecoration(
+                    labelText: 'Search campus events',
+                    hintText: 'Enter an event name',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                  ),
+                  textInputAction: TextInputAction.search,
+                  onChanged: (value) {
+                    setState(() => _eventQuery = value);
+                  },
+                ),
+                const SizedBox(height: 10),
+
                 Text(
                   'Campus Event Schedule',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -319,17 +386,38 @@ class HomeScreenState extends State<HomeScreen> {
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           final event = _campusEvents[index];
-                          return EventTile(
+                          
+                          return Dismissible(
                             key: ValueKey(event.id),
-                            event: event,
-                            showLocation: _viewSettings.showLocations,
-                            compact: _viewSettings.compactEvents,
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Selected: ${event.title}')),
-                              );
-                            },
-                            onRemove: () => _removeEvent(event.id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .errorContainer,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 20),
+                              child: Icon(
+                                Icons.delete_outline,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                            confirmDismiss: (_) => _confirmSwipeRemove(event),
+                            onDismissed: (_) => _removeBySwipe(event),
+                            child: EventTile(
+                              event: event,
+                              showLocation: _viewSettings.showLocations,
+                              compact: _viewSettings.compactEvents,
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Selected: ${event.title}'),
+                                  ),
+                                );
+                              },
+                              onRemove: () => _removeEvent(event.id),
+                            ),
                           );
                         },
                       );
