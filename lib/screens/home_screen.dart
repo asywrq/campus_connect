@@ -5,6 +5,7 @@ import '../widgets/feature_card.dart';
 import '../models/campus_event.dart';
 import '../widgets/event_tile.dart';
 import '../models/campus_view_settings.dart';
+import 'enquiry_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -321,7 +322,6 @@ class HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: 10),
-
                 ListenableBuilder(
                   listenable: _viewSettings,
                   builder: (context, child) {
@@ -333,9 +333,7 @@ class HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-
                 const SizedBox(height: 10),
-
                 ListenableBuilder(
                   listenable: _viewSettings,
                   builder: (context, child) {
@@ -347,9 +345,7 @@ class HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-
                 const SizedBox(height: 10),
-
                 TextField(
                   decoration: const InputDecoration(
                     labelText: 'Search campus events',
@@ -363,7 +359,6 @@ class HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: 10),
-
                 Text(
                   'Campus Event Schedule',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -380,7 +375,6 @@ class HomeScreenState extends State<HomeScreen> {
                   ListenableBuilder(
                     listenable: _viewSettings,
                     builder: (context, child) {
-                      // Step 2: Create normalized query and filtered list
                       final query = _eventQuery.trim().toLowerCase();
                       final visibleEvents = _campusEvents
                           .where(
@@ -389,12 +383,10 @@ class HomeScreenState extends State<HomeScreen> {
                           )
                           .toList();
 
-                      // Step 4 (Situation B): Events exist, but none match the search
                       if (visibleEvents.isEmpty) {
                         return const Text('No matching events');
                       }
 
-                      // Step 3: Render visibleEvents while keeping original removal callbacks
                       return ListView.builder(
                         itemCount: visibleEvents.length,
                         shrinkWrap: true,
@@ -437,6 +429,18 @@ class HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  icon: const Icon(Icons.contact_support_outlined),
+                  label: const Text('Campus Enquiry'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const EnquiryScreen(),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
