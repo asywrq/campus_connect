@@ -14,6 +14,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
   bool _isSubmitting = false;
   String _name = '';
   String _email = '';
+  String _subject = '';
   String _message = '';
 
   @override
@@ -45,7 +46,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
       await Future<void>.delayed(const Duration(seconds: 2));
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Enquiry prepared for $_name')));
+          .showSnackBar(SnackBar(content: Text('Enquiry prepared: $_subject')));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -86,8 +87,25 @@ class _EnquiryFormState extends State<EnquiryForm> {
             textInputAction: TextInputAction.next,
             autocorrect: false,
             validator: _validateEmail,
-            onFieldSubmitted: (_) => _messageFocus.requestFocus(),
+            onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
             onSaved: (value) => _email = value!.trim(),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            decoration: const InputDecoration(
+              labelText: 'Subject',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.subject),
+            ),
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              final text = value?.trim() ?? '';
+              if (text.isEmpty) return 'Enter a subject';
+              if (text.length < 5) return 'Use at least 5 characters';
+              return null;
+            },
+            onFieldSubmitted: (_) => _messageFocus.requestFocus(),
+            onSaved: (value) => _subject = value!.trim(),
           ),
           const SizedBox(height: 12),
           TextFormField(
