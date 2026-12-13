@@ -285,7 +285,7 @@ class HomeScreenState extends State<HomeScreen> {
                               Expanded(child: cards[1]),
                             ],
                           ),
-                          cards[2], 
+                          cards[2],
                         ],
                       );
                     }
@@ -376,17 +376,31 @@ class HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 if (_campusEvents.isEmpty)
                   const Text('No campus events available')
-                else 
+                else
                   ListenableBuilder(
                     listenable: _viewSettings,
                     builder: (context, child) {
+                      // Step 2: Create normalized query and filtered list
+                      final query = _eventQuery.trim().toLowerCase();
+                      final visibleEvents = _campusEvents
+                          .where(
+                            (event) =>
+                                event.title.toLowerCase().contains(query),
+                          )
+                          .toList();
+
+                      // Step 4 (Situation B): Events exist, but none match the search
+                      if (visibleEvents.isEmpty) {
+                        return const Text('No matching events');
+                      }
+
+                      // Step 3: Render visibleEvents while keeping original removal callbacks
                       return ListView.builder(
-                        itemCount: _campusEvents.length,
+                        itemCount: visibleEvents.length,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
-                          final event = _campusEvents[index];
-                          
+                          final event = visibleEvents[index];
                           return Dismissible(
                             key: ValueKey(event.id),
                             direction: DismissDirection.endToStart,
