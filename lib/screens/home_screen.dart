@@ -6,6 +6,7 @@ import '../models/campus_event.dart';
 import '../widgets/event_tile.dart';
 import '../models/campus_view_settings.dart';
 import 'enquiry_screen.dart';
+import 'event_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -165,6 +166,17 @@ class HomeScreenState extends State<HomeScreen> {
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
     setState(() => _checkingUpdates = false);
+  }
+
+  Future<void> _openEventDetails(CampusEvent event) async {
+    final reviewed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => EventDetailsScreen(event: event)),
+    );
+    if (!mounted) return;
+    if (reviewed == true) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Reviewed: ${event.title}')));
+    }
   }
 
   final CampusViewSettings _viewSettings = CampusViewSettings();
@@ -415,13 +427,7 @@ class HomeScreenState extends State<HomeScreen> {
                               event: event,
                               showLocation: _viewSettings.showLocations,
                               compact: _viewSettings.compactEvents,
-                              onTap: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Selected: ${event.title}'),
-                                  ),
-                                );
-                              },
+                              onTap: () => _openEventDetails(event),
                               onRemove: () => _removeEvent(event.id),
                             ),
                           );
@@ -440,6 +446,12 @@ class HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.info_outline),
+                  label: const Text('About CampusConnect'),
+                  onPressed: () => Navigator.pushNamed(context, '/about'),
                 ),
               ],
             ),
