@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'screens/about_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/campus_guide_screen.dart';
 
 void main() {
   runApp(const CampusConnectApp());
@@ -26,7 +27,10 @@ class CampusConnectApp extends StatelessWidget {
       ),
       themeMode: ThemeMode.system,
       home: const HomeScreen(),
-      routes: {'/about': (_) => const AboutScreen()},
+      routes: {
+        '/about': (_) => const AboutScreen(),
+        '/guide': (_) => const CampusGuideScreen(),
+      },
     );
   }
 }

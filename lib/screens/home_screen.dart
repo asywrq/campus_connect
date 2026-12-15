@@ -453,6 +453,12 @@ class HomeScreenState extends State<HomeScreen> {
                   label: const Text('About CampusConnect'),
                   onPressed: () => Navigator.pushNamed(context, '/about'),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.help_outline),
+                  label: const Text('Open Campus Guide'),
+                  onPressed: () => Navigator.pushNamed(context, '/guide'),
+                ),
               ],
             ),
           ),
