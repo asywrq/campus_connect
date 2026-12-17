@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../widgets/campus_banner.dart';
 import '../widgets/feature_card.dart';
@@ -7,6 +8,7 @@ import '../widgets/event_tile.dart';
 import '../models/campus_view_settings.dart';
 import 'enquiry_screen.dart';
 import 'event_details_screen.dart';
+import '../screens/notice_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -179,16 +181,12 @@ class HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  final CampusViewSettings _viewSettings = CampusViewSettings();
-
-  @override
-  void dispose() {
-    _viewSettings.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
+    final viewSettings = Provider.of<CampusViewSettings>(
+      context,
+      listen: false,
+    );
     return Scaffold(
       appBar: AppBar(
         title: const Text('CampusConnect'),
@@ -333,30 +331,7 @@ class HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 10),
-                ListenableBuilder(
-                  listenable: _viewSettings,
-                  builder: (context, child) {
-                    return SwitchListTile(
-                      title: const Text('Show event locations'),
-                      subtitle: const Text('Applies to Campus Event Schedule'),
-                      value: _viewSettings.showLocations,
-                      onChanged: (_) => _viewSettings.toggleLocations(),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                ListenableBuilder(
-                  listenable: _viewSettings,
-                  builder: (context, child) {
-                    return SwitchListTile(
-                      title: const Text('Compact event cards'),
-                      subtitle: const Text('Applies to Campus Event Schedule'),
-                      value: _viewSettings.compactEvents,
-                      onChanged: (_) => _viewSettings.toggleCompactEvents(),
-                    );
-                  },
-                ),
+
                 const SizedBox(height: 10),
                 TextField(
                   decoration: const InputDecoration(
@@ -385,7 +360,7 @@ class HomeScreenState extends State<HomeScreen> {
                   const Text('No campus events available')
                 else
                   ListenableBuilder(
-                    listenable: _viewSettings,
+                    listenable: viewSettings,
                     builder: (context, child) {
                       final query = _eventQuery.trim().toLowerCase();
                       final visibleEvents = _campusEvents
@@ -425,8 +400,8 @@ class HomeScreenState extends State<HomeScreen> {
                             onDismissed: (_) => _removeBySwipe(event),
                             child: EventTile(
                               event: event,
-                              showLocation: _viewSettings.showLocations,
-                              compact: _viewSettings.compactEvents,
+                              showLocation: viewSettings.showLocations,
+                              compact: viewSettings.compactEvents,
                               onTap: () => _openEventDetails(event),
                               onRemove: () => _removeEvent(event.id),
                             ),
@@ -458,6 +433,18 @@ class HomeScreenState extends State<HomeScreen> {
                   icon: const Icon(Icons.help_outline),
                   label: const Text('Open Campus Guide'),
                   onPressed: () => Navigator.pushNamed(context, '/guide'),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  icon: const Icon(Icons.announcement_outlined),
+                  label: const Text('Sample Notices'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NoticeScreen(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

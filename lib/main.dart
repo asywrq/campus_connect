@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'screens/about_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/campus_guide_screen.dart';
+import 'models/campus_view_settings.dart';
 
 void main() {
-  runApp(const CampusConnectApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => CampusViewSettings(),
+      child: const CampusConnectApp(), // your existing app root name
+    ),
+  );
 }
 
 class CampusConnectApp extends StatelessWidget {
