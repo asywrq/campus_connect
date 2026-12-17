@@ -271,7 +271,7 @@ class HomeScreenState extends State<HomeScreen> {
                         icon: Icons.event_outlined,
                         title: 'Campus Events',
                         subtitle: 'Activities and programmes',
-                        imagePath: 'assets/images/events_banner.png',
+                        imagePath: 'assets/images/events_background.png',
                         actionIcon: _isEventFavourite
                             ? Icons.favorite
                             : Icons.favorite_border,
